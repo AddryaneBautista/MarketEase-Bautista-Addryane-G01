@@ -19,6 +19,11 @@
         {% if user.is_authenticated %}
           <div class="d-flex align-items-center gap-2 ms-auto">
             <span class="navbar-user d-none d-sm-inline">{{ user.get_full_name|default:user.username }} <small>{{ user.get_role_display }}</small></span>
+            {% if user.role == "ADMIN" %}
+              <a href="{% url 'user_list' %}" class="btn btn-sm btn-outline-light" aria-label="Manage users">
+                <i class="bi bi-people me-sm-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Users</span>
+              </a>
+            {% endif %}
             <a href="{% url 'profile' %}" class="btn btn-sm btn-outline-light"><i class="bi bi-person me-sm-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Profile</span></a>
             <form method="post" action="{% url 'logout' %}" class="m-0">
               {% csrf_token %}

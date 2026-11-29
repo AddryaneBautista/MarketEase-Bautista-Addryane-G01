@@ -23,6 +23,10 @@ class Stall(models.Model):
         constraints = [
             models.CheckConstraint(condition=Q(area_sqm__gt=0), name="ck_stall_area_pos"),
             models.CheckConstraint(condition=Q(monthly_rate__gt=0), name="ck_stall_rate_pos"),
+            models.CheckConstraint(
+                condition=Q(status__in=["AVAILABLE", "OCCUPIED", "UNDER_MAINTENANCE"]),
+                name="ck_stall_status",
+            ),
         ]
 
     def __str__(self):

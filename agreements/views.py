@@ -16,6 +16,7 @@ MANAGER_ROLES = (Role.ADMIN, Role.STAFF)
 
 
 def visible_agreements(user):
+    Agreement.expire_past_due()
     qs = Agreement.objects.select_related("vendor", "stall", "stall__section", "created_by")
     if user.role in MANAGER_ROLES:
         return qs

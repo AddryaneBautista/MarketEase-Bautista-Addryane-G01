@@ -19,6 +19,7 @@ class PaymentForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        Agreement.expire_past_due()
         q = Q(status=Agreement.ACTIVE)
         if self.instance.pk:
             q |= Q(pk=self.instance.agreement_id)

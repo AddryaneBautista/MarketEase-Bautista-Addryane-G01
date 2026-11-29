@@ -22,6 +22,8 @@ class RoleDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        Agreement.expire_past_due()
+        Payment.refresh_overdue()
         if self.role in (Role.ADMIN, Role.STAFF):
             context["dashboard_stats"] = {
                 "vendors": Vendor.objects.count(),
