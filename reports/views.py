@@ -3,6 +3,7 @@ from django.db.models import Count, Q, Sum
 from django.views.generic import TemplateView
 
 from accounts.models import CustomUser
+from agreements.models import Agreement
 from sections.models import Section
 from stalls.models import Stall
 from vendors.models import Vendor
@@ -26,6 +27,7 @@ class OccupancyReportView(StaffRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
+        Agreement.expire_past_due()
         rows = list(
             Stall.objects.values("section__location__name", "section__name", "stall_type__name")
             .annotate(

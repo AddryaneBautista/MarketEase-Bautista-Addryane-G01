@@ -4,7 +4,7 @@ from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView
 
-from .forms import AdminUserCreateForm, AdminUserUpdateForm, CustomUserCreationForm
+from .forms import AdminUserCreateForm, AdminUserUpdateForm
 from .models import CustomUser
 
 Role = CustomUser.Role
@@ -13,13 +13,6 @@ Role = CustomUser.Role
 class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
     def test_func(self):
         return self.request.user.role == Role.ADMIN
-
-
-class SignUpView(SuccessMessageMixin, CreateView):
-    form_class = CustomUserCreationForm
-    template_name = "registration/signup.html"
-    success_url = reverse_lazy("login")
-    success_message = "Account created. Please log in."
 
 
 class ProfileView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):

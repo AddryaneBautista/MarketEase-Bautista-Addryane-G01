@@ -29,6 +29,10 @@ class Agreement(models.Model):
         constraints = [
             models.CheckConstraint(condition=Q(end_date__gt=F("start_date")), name="ck_agr_dates"),
             models.CheckConstraint(condition=Q(monthly_rate__gt=0), name="ck_agr_rate_pos"),
+            models.CheckConstraint(
+                condition=Q(status__in=["ACTIVE", "EXPIRED", "TERMINATED"]),
+                name="ck_agr_status",
+            ),
             models.UniqueConstraint(
                 fields=["stall"], condition=Q(status="ACTIVE"), name="uq_one_active_per_stall",
             ),

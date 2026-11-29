@@ -9,7 +9,6 @@
     <p>Monthly rate: {{ agreement.monthly_rate }}</p>
     <p>Status: {{ agreement.get_status_display }}</p>
     <p class="mb-3">Created by: {{ agreement.created_by.username|default:"—" }} on {{ agreement.created_at }}</p>
-    <a href="{% url 'agreements:list' %}" class="btn btn-outline-secondary">Back</a>
   </div></div>
 </div>
 {% endblock %}

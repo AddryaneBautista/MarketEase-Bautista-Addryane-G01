@@ -23,12 +23,6 @@ def _link_vendor(user, vendor):
         vendor.save(update_fields=["user"])
 
 
-class CustomUserCreationForm(UserCreationForm):
-    class Meta(UserCreationForm.Meta):
-        model = CustomUser
-        fields = ("username", "email")
-
-
 class AdminUserCreateForm(UserCreationForm):
     vendor = forms.ModelChoiceField(queryset=Vendor.objects.none(), required=False,
                                     label="Link to vendor record")
