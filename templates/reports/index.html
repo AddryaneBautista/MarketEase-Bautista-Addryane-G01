@@ -1,11 +1,26 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="container py-4">
-  <h2 class="mb-4">Reports</h2>
-  <div class="list-group">
-    <a href="{% url 'reports:occupancy' %}" class="list-group-item list-group-item-action">Stall occupancy report</a>
-    <a href="{% url 'reports:payments' %}" class="list-group-item list-group-item-action">Rental payment report</a>
-    <a href="{% url 'reports:inspections' %}" class="list-group-item list-group-item-action">Inspection and violation report</a>
+  <div class="mb-4">
+    <h1 class="h2 mb-2">Reports</h1>
+    <p class="text-secondary mb-0">Review marketplace activity and performance.</p>
+  </div>
+  <div class="dashboard-links">
+    <a href="{% url 'reports:occupancy' %}" class="dashboard-link-card">
+      <span class="dashboard-link-icon bg-primary-subtle text-primary"><i class="bi bi-shop-window"></i></span>
+      <span class="dashboard-link-copy"><strong>Stall occupancy</strong><small>See available, occupied, and maintenance stalls by area.</small></span>
+      <span class="dashboard-link-arrow"><i class="bi bi-arrow-up-right"></i></span>
+    </a>
+    <a href="{% url 'reports:payments' %}" class="dashboard-link-card">
+      <span class="dashboard-link-icon bg-success-subtle text-success"><i class="bi bi-cash-stack"></i></span>
+      <span class="dashboard-link-copy"><strong>Rental payments</strong><small>Compare amounts due, paid, and outstanding.</small></span>
+      <span class="dashboard-link-arrow"><i class="bi bi-arrow-up-right"></i></span>
+    </a>
+    <a href="{% url 'reports:inspections' %}" class="dashboard-link-card">
+      <span class="dashboard-link-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-clipboard2-check"></i></span>
+      <span class="dashboard-link-copy"><strong>Inspections and violations</strong><small>Review inspection results and violation records.</small></span>
+      <span class="dashboard-link-arrow"><i class="bi bi-arrow-up-right"></i></span>
+    </a>
   </div>
 </div>
 {% endblock %}

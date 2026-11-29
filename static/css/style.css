@@ -16,21 +16,187 @@ body {
   color: var(--color-text);
 }
 
+.market-navbar {
+  min-height: 4.25rem;
+  background-color: var(--color-primary);
+  box-shadow: 0 0.2rem 0.8rem rgba(20, 45, 32, 0.12);
+}
+
+.market-navbar .navbar-brand {
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.market-navbar .navbar-brand:hover,
+.market-navbar .navbar-brand:focus {
+  color: #e6f2eb;
+}
+
+.navbar-user {
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  text-align: right;
+}
+
+.navbar-user small {
+  display: block;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.72rem;
+}
+
+.page-back-container {
+  max-width: 1320px;
+}
+
+.page-back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  background-color: #fff;
+}
+
 .card {
   border-color: var(--color-border);
+  border-radius: 0.8rem;
+}
+
+.container.py-4 {
+  max-width: 1320px;
+  padding-top: 2rem !important;
+  padding-bottom: 2.5rem !important;
+}
+
+.container.py-4 > h2,
+.container.py-4 h2 {
+  color: var(--color-text);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.container.py-4 .card {
+  box-shadow: 0 0.25rem 1rem rgba(30, 55, 42, 0.04);
+}
+
+.container.py-4 > form[method="get"].row {
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 0.8rem;
+}
+
+.table {
+  --bs-table-bg: #fff;
+  vertical-align: middle;
+}
+
+.table > thead > tr > th {
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+  background-color: #f3f7f4;
+  border-bottom-color: var(--color-border);
+  color: #52635a;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table > tbody > tr > td {
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+}
+
+.table > tfoot > tr > td {
+  background-color: #f7f9f8;
+}
+
+.form-control,
+.form-select {
+  border-color: #d3ddd6;
+  border-radius: 0.55rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 0.2rem rgba(36, 107, 74, 0.14);
+}
+
+.btn {
+  border-radius: 0.55rem;
+  font-weight: 500;
+}
+
+.form-card {
+  width: 100%;
+  border-radius: 0.9rem;
+  box-shadow: 0 0.5rem 1.5rem rgba(30, 55, 42, 0.07);
 }
 
 .auth-container {
-  min-height: 80vh;
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1rem;
+  padding: 3rem 1rem;
+  background:
+    radial-gradient(ellipse at top left, rgba(36, 107, 74, 0.1), transparent 38%),
+    var(--color-background);
+}
+
+.auth-shell {
+  width: 100%;
+  max-width: 440px;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-bottom: 1.5rem;
+  color: var(--color-primary);
+}
+
+.auth-brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.9rem;
+  background-color: var(--color-primary);
+  color: #fff;
+  font-size: 1.35rem;
+}
+
+.auth-brand strong,
+.auth-brand small {
+  display: block;
+}
+
+.auth-brand strong {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.auth-brand small {
+  margin-top: 0.2rem;
+  color: var(--color-muted);
+  font-size: 0.8rem;
 }
 
 .auth-card {
   width: 100%;
-  max-width: 440px;
+  border: 0;
+  box-shadow: 0 1rem 2.5rem rgba(30, 55, 42, 0.1);
 }
 
 .auth-title {
@@ -100,27 +266,129 @@ body {
   color: #fff;
 }
 
-.auth-footer {
-  text-align: center;
-  margin: 1.5rem 0 0;
-  font-size: 0.9rem;
-  color: var(--color-muted);
-}
-
-.auth-footer a {
-  color: var(--color-primary);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.auth-footer a:hover {
-  text-decoration: underline;
-}
-
 .form-card form select,
 .form-card form textarea {
   width: 100%;
   padding: 0.6rem 0.8rem;
   border: 1px solid var(--color-border);
   border-radius: 6px;
+}
+
+.form-card form select:focus,
+.form-card form textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(36, 107, 74, 0.15);
+}
+
+.form-card form ul.errorlist {
+  color: #dc3545;
+  font-size: 0.85rem;
+  padding-left: 1.2rem;
+  margin-top: 0.4rem;
+}
+
+.dashboard-page {
+  max-width: 1320px;
+}
+
+.dashboard-role {
+  padding: 0.6rem 0.9rem;
+  font-size: 0.8rem;
+}
+
+.dashboard-stat {
+  border-radius: 0.85rem;
+  box-shadow: 0 0.25rem 1rem rgba(30, 55, 42, 0.04);
+}
+
+.dashboard-stat .card-body {
+  padding: 1.25rem;
+}
+
+.dashboard-stat-icon,
+.dashboard-link-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  font-size: 1.2rem;
+}
+
+.dashboard-stat-label {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  margin: 1rem 0 0.15rem;
+}
+
+.dashboard-stat-value {
+  color: var(--color-text);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.dashboard-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 1rem;
+}
+
+.dashboard-link-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem;
+  color: inherit;
+  background-color: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 0.85rem;
+  text-decoration: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.dashboard-link-card:hover,
+.dashboard-link-card:focus-visible {
+  color: inherit;
+  border-color: rgba(36, 107, 74, 0.4);
+  box-shadow: 0 0.5rem 1.25rem rgba(30, 55, 42, 0.08);
+  transform: translateY(-2px);
+}
+
+.dashboard-link-copy {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.dashboard-link-copy strong {
+  font-size: 0.95rem;
+}
+
+.dashboard-link-copy small {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.dashboard-link-arrow {
+  color: var(--color-muted);
+  font-size: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-link-card {
+    transition: none;
+  }
+
+  .dashboard-link-card:hover,
+  .dashboard-link-card:focus-visible {
+    transform: none;
+  }
 }

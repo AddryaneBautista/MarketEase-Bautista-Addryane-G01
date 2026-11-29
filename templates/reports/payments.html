@@ -3,11 +3,32 @@
 <div class="container py-4">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="mb-0">Rental Payment Report</h2>
-    <a href="{% url 'reports:index' %}" class="btn btn-outline-secondary btn-sm">Back</a>
   </div>
-  <p class="mb-3">Total due: {{ totals.due }} | Total paid: {{ totals.paid }} | Balance: {{ totals.balance }}</p>
+  <section class="row g-3 mb-4" aria-label="Payment totals">
+    <div class="col-md-4">
+      <article class="card dashboard-stat h-100"><div class="card-body">
+        <div class="dashboard-stat-icon bg-primary-subtle text-primary"><i class="bi bi-receipt"></i></div>
+        <p class="dashboard-stat-label">Total due</p>
+        <p class="dashboard-stat-value">{{ totals.due }}</p>
+      </div></article>
+    </div>
+    <div class="col-md-4">
+      <article class="card dashboard-stat h-100"><div class="card-body">
+        <div class="dashboard-stat-icon bg-success-subtle text-success"><i class="bi bi-check2-circle"></i></div>
+        <p class="dashboard-stat-label">Total paid</p>
+        <p class="dashboard-stat-value">{{ totals.paid }}</p>
+      </div></article>
+    </div>
+    <div class="col-md-4">
+      <article class="card dashboard-stat h-100"><div class="card-body">
+        <div class="dashboard-stat-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-hourglass-split"></i></div>
+        <p class="dashboard-stat-label">Balance</p>
+        <p class="dashboard-stat-value">{{ totals.balance }}</p>
+      </div></article>
+    </div>
+  </section>
 
-  <h5>Per month</h5>
+  <h2 class="h5 mb-3">Monthly breakdown</h2>
   <div class="card mb-4"><div class="table-responsive">
     <table class="table mb-0">
       <thead><tr><th>Month</th><th>Records</th><th>Due</th><th>Paid</th><th>Balance</th></tr></thead>
@@ -21,7 +42,7 @@
     </table>
   </div></div>
 
-  <h5>Per vendor</h5>
+  <h2 class="h5 mb-3">Vendor breakdown</h2>
   <div class="card"><div class="table-responsive">
     <table class="table mb-0">
       <thead><tr><th>Vendor</th><th>Records</th><th>Due</th><th>Paid</th><th>Balance</th></tr></thead>

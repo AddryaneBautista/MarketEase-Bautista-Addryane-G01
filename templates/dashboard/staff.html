@@ -1,9 +1,59 @@
 {% extends "base.html" %}
+{% block title %}Staff dashboard | MarketEase{% endblock %}
 {% block content %}
-<div class="container py-4">
-  <h2 class="mb-3">Staff Dashboard</h2>
-  <p class="text-muted">Manage vendors, stalls, agreements, payments, inspections, violations.</p>
-  <div class="list-group">
+<div class="container dashboard-page py-4 py-lg-5">
+  <div class="dashboard-heading d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <div>
+      <h1 class="h2 mb-2">Welcome back, {{ user.first_name|default:user.username }}</h1>
+      <p class="text-secondary mb-0">Here's a snapshot of your marketplace operations.</p>
+    </div>
+    <span class="badge rounded-pill bg-primary-subtle text-primary dashboard-role"><i class="bi bi-person-workspace me-1"></i>Staff</span>
+  </div>
+
+  <section class="row g-3 mb-5" aria-label="Marketplace summary">
+    <div class="col-6 col-xl-3">
+      <article class="card dashboard-stat h-100">
+        <div class="card-body">
+          <div class="dashboard-stat-icon bg-success-subtle text-success"><i class="bi bi-people"></i></div>
+          <p class="dashboard-stat-label">Vendors</p>
+          <p class="dashboard-stat-value">{{ dashboard_stats.vendors }}</p>
+        </div>
+      </article>
+    </div>
+    <div class="col-6 col-xl-3">
+      <article class="card dashboard-stat h-100">
+        <div class="card-body">
+          <div class="dashboard-stat-icon bg-primary-subtle text-primary"><i class="bi bi-shop-window"></i></div>
+          <p class="dashboard-stat-label">Available stalls</p>
+          <p class="dashboard-stat-value">{{ dashboard_stats.available_stalls }}</p>
+        </div>
+      </article>
+    </div>
+    <div class="col-6 col-xl-3">
+      <article class="card dashboard-stat h-100">
+        <div class="card-body">
+          <div class="dashboard-stat-icon bg-info-subtle text-info-emphasis"><i class="bi bi-file-earmark-check"></i></div>
+          <p class="dashboard-stat-label">Active agreements</p>
+          <p class="dashboard-stat-value">{{ dashboard_stats.active_agreements }}</p>
+        </div>
+      </article>
+    </div>
+    <div class="col-6 col-xl-3">
+      <article class="card dashboard-stat h-100">
+        <div class="card-body">
+          <div class="dashboard-stat-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-circle"></i></div>
+          <p class="dashboard-stat-label">Overdue payments</p>
+          <p class="dashboard-stat-value">{{ dashboard_stats.overdue_payments }}</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="mb-3">
+    <h2 class="h4 mb-1">Marketplace management</h2>
+    <p class="text-secondary small mb-0">Choose an area to manage.</p>
+  </div>
+  <div class="dashboard-links">
     {% include "dashboard/_manage_links.html" %}
   </div>
 </div>
