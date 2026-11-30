@@ -1,6 +1,7 @@
 from django import forms
 from django.db.models import Q
 
+from agreements.models import Agreement
 from vendors.models import Vendor
 from .models import Violation
 
@@ -26,4 +27,7 @@ class ViolationForm(forms.ModelForm):
             self.add_error("fine_amount", "Fine cannot be negative.")
         if stall and inspection and inspection.stall_id != stall.pk:
             self.add_error("inspection", "This inspection belongs to a different stall.")
+        vendor = cleaned.get("vendor")
+        if vendor and stall and not Agreement.objects.filter(vendor=vendor, stall=stall).exists():
+            self.add_error("stall", "This vendor has no agreement on this stall.")
         return cleaned

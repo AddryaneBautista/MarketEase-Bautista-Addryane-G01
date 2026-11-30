@@ -1,6 +1,7 @@
 from django import forms
 from django.db import transaction
 from django.db.models import Q
+from django.utils import timezone
 
 from stalls.models import Stall
 from vendors.models import Vendor
@@ -32,6 +33,9 @@ class AgreementForm(forms.ModelForm):
         rate, stall, status = cleaned.get("monthly_rate"), cleaned.get("stall"), cleaned.get("status")
         if start and end and end <= start:
             self.add_error("end_date", "End date must be later than the start date.")
+        if end and status == Agreement.ACTIVE and end < timezone.localdate():
+            self.add_error("end_date", "An active agreement cannot have an end date in the past. "
+                                       "Change the date or set the status to Expired.")
         if rate is not None and rate <= 0:
             self.add_error("monthly_rate", "Monthly rate must be greater than zero.")
         if stall and status == Agreement.ACTIVE:

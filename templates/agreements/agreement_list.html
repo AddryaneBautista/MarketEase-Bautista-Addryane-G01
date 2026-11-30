@@ -6,11 +6,23 @@
     {% if can_manage %}<a href="{% url 'agreements:create' %}" class="btn btn-market">+ New Agreement</a>{% endif %}
   </div>
   <form method="get" class="row g-2 mb-3">
-    <div class="col-md-5"><input name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Vendor or stall"></div>
-    <div class="col-md-3">
+    <div class="col-md-3"><input name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Vendor or stall"></div>
+    <div class="col-md-2">
       <select name="status" class="form-select">
         <option value="">All statuses</option>
         {% for v, l in statuses %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="section" class="form-select">
+        <option value="">All sections</option>
+        {% for s in sections %}<option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == request.GET.section %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="type" class="form-select">
+        <option value="">All types</option>
+        {% for t in types %}<option value="{{ t.pk }}" {% if t.pk|stringformat:"s" == request.GET.type %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
       </select>
     </div>
     <div class="col-md-2"><button class="btn btn-outline-primary w-100">Filter</button></div>

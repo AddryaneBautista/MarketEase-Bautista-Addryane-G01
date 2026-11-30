@@ -28,13 +28,21 @@ class PaymentForm(forms.ModelForm):
         )
         self.fields["billing_month"].help_text = "Normalized to the first day of the month."
         self.fields["amount_paid"].initial = 0
+        self.fields["amount_due"].required = False
+        self.fields["amount_due"].help_text = "Leave blank to use the agreement's monthly rate."
 
     def clean_billing_month(self):
         return self.cleaned_data["billing_month"].replace(day=1)
 
     def clean(self):
         cleaned = super().clean()
+        agreement = cleaned.get("agreement")
+        if cleaned.get("amount_due") is None and agreement:
+            cleaned["amount_due"] = agreement.monthly_rate
         due, paid = cleaned.get("amount_due"), cleaned.get("amount_paid")
+        billing, due_date = cleaned.get("billing_month"), cleaned.get("due_date")
+        if billing and due_date and due_date < billing:
+            self.add_error("due_date", "Due date cannot be earlier than the billing month.")
         if due is not None and due <= 0:
             self.add_error("amount_due", "Amount due must be greater than zero.")
         if paid is not None and paid < 0:

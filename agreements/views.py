@@ -7,6 +7,8 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from accounts.models import CustomUser
+from sections.models import Section
+from stall_types.models import StallType
 from stalls.models import Stall
 from .forms import AgreementForm
 from .models import Agreement
@@ -36,12 +38,18 @@ class AgreementListView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         qs = visible_agreements(self.request.user)
         status, q = self.request.GET.get("status"), self.request.GET.get("q")
+        g = self.request.GET
         if status:
             qs = qs.filter(status=status)
+        if g.get("section", "").isdigit():
+            qs = qs.filter(stall__section_id=g["section"])
+        if g.get("type", "").isdigit():
+            qs = qs.filter(stall__stall_type_id=g["type"])
         if q:
             qs = qs.filter(
                 Q(vendor__first_name__icontains=q)
                 | Q(vendor__last_name__icontains=q)
+                | Q(vendor__business_name__icontains=q)
                 | Q(stall__stall_number__icontains=q)
             )
         return qs
@@ -50,6 +58,8 @@ class AgreementListView(LoginRequiredMixin, ListView):
         ctx = super().get_context_data(**kwargs)
         ctx["statuses"] = Agreement.STATUS_CHOICES
         ctx["can_manage"] = self.request.user.role in MANAGER_ROLES
+        ctx["sections"] = Section.objects.select_related("location").order_by("location__name", "name")
+        ctx["types"] = StallType.objects.order_by("name")
         return ctx
 
 

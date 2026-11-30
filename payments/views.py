@@ -7,6 +7,8 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from accounts.models import CustomUser
+from sections.models import Section
+from stall_types.models import StallType
 from .forms import PaymentForm
 from .models import Payment
 
@@ -34,15 +36,23 @@ class PaymentListView(LoginRequiredMixin, ListView):
         if q:
             qs = qs.filter(Q(agreement__vendor__first_name__icontains=q)
                            | Q(agreement__vendor__last_name__icontains=q)
+                           | Q(agreement__vendor__business_name__icontains=q)
                            | Q(agreement__stall__stall_number__icontains=q))
         if status:
             qs = qs.filter(status=status)
+        g = self.request.GET
+        if g.get("section", "").isdigit():
+            qs = qs.filter(agreement__stall__section_id=g["section"])
+        if g.get("type", "").isdigit():
+            qs = qs.filter(agreement__stall__stall_type_id=g["type"])
         return qs
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["statuses"] = Payment.STATUS_CHOICES
         ctx["can_manage"] = self.request.user.role in MANAGER_ROLES
+        ctx["sections"] = Section.objects.select_related("location").order_by("location__name", "name")
+        ctx["types"] = StallType.objects.order_by("name")
         return ctx
 
 
