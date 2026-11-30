@@ -66,7 +66,8 @@ class PaymentUpdateView(StaffRequiredMixin, SuccessMessageMixin, UpdateView):
     success_message = "Payment updated."
 
     def form_valid(self, form):
-        form.instance.received_by = self.request.user
+        if not form.instance.received_by_id:
+            form.instance.received_by = self.request.user
         return super().form_valid(form)
 
 

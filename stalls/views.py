@@ -7,6 +7,7 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from accounts.models import CustomUser
+from agreements.models import Agreement
 from sections.models import Section
 from stall_types.models import StallType
 from .forms import StallForm
@@ -27,6 +28,7 @@ class StallListView(StaffRequiredMixin, ListView):
     paginate_by = 10
 
     def get_queryset(self):
+        Agreement.expire_past_due()
         qs = Stall.objects.select_related("section__location", "stall_type").order_by("stall_number")
         g = self.request.GET
         q = g.get("q", "").strip()

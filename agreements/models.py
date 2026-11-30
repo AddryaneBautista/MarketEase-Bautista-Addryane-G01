@@ -1,3 +1,5 @@
+from decimal import Decimal
+from django.core.validators import MinValueValidator
 from django.conf import settings
 from django.db import models, transaction
 from django.db.models import F, Q
@@ -20,7 +22,8 @@ class Agreement(models.Model):
     )
     start_date = models.DateField()
     end_date = models.DateField()
-    monthly_rate = models.DecimalField(max_digits=10, decimal_places=2)
+    monthly_rate = models.DecimalField(max_digits=10, decimal_places=2,
+                                       validators=[MinValueValidator(Decimal("0.01"))])
     status = models.CharField(max_length=15, choices=STATUS_CHOICES, default=ACTIVE)
     created_at = models.DateTimeField(auto_now_add=True)
 

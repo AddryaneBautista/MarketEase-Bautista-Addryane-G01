@@ -48,13 +48,15 @@ class AgreementForm(forms.ModelForm):
         agreement = super().save(commit=False)
         agreement.save()
         if self._old_stall_id and self._old_stall_id != agreement.stall_id:
-            Stall.objects.filter(pk=self._old_stall_id, status=Stall.OCCUPIED) \
-                .update(status=Stall.AVAILABLE)
+            if not Agreement.objects.filter(stall_id=self._old_stall_id, status=Agreement.ACTIVE).exists():
+                Stall.objects.filter(pk=self._old_stall_id, status=Stall.OCCUPIED) \
+                    .update(status=Stall.AVAILABLE)
         stall = agreement.stall
         if agreement.status == Agreement.ACTIVE:
             stall.status = Stall.OCCUPIED
             stall.save(update_fields=["status"])
-        elif stall.status == Stall.OCCUPIED:
+        elif (stall.status == Stall.OCCUPIED
+              and not Agreement.objects.filter(stall=stall, status=Agreement.ACTIVE).exists()):
             stall.status = Stall.AVAILABLE
             stall.save(update_fields=["status"])
         return agreement

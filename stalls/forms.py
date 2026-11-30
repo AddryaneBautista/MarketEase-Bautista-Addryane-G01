@@ -1,4 +1,6 @@
 from django import forms
+
+from agreements.models import Agreement
 from .models import Stall
 
 
@@ -6,6 +8,10 @@ class StallForm(forms.ModelForm):
     class Meta:
         model = Stall
         fields = ["section", "stall_type", "stall_number", "area_sqm", "monthly_rate", "status"]
+
+    def __init__(self, *args, **kwargs):
+        Agreement.expire_past_due()
+        super().__init__(*args, **kwargs)
 
     def clean(self):
         cleaned = super().clean()

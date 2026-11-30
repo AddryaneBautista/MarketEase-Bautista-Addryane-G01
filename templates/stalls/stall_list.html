@@ -48,9 +48,9 @@
   </div></div>
   {% if is_paginated %}
   <nav class="mt-3 d-flex gap-2 align-items-center">
-    {% if page_obj.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q }}&status={{ request.GET.status }}&section={{ request.GET.section }}&type={{ request.GET.type }}">Prev</a>{% endif %}
+    {% if page_obj.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="{% querystring page=page_obj.previous_page_number %}">Prev</a>{% endif %}
     <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-    {% if page_obj.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q }}&status={{ request.GET.status }}&section={{ request.GET.section }}&type={{ request.GET.type }}">Next</a>{% endif %}
+    {% if page_obj.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{% querystring page=page_obj.next_page_number %}">Next</a>{% endif %}
   </nav>
   {% endif %}
 </div>
