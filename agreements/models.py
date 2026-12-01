@@ -63,6 +63,16 @@ class Agreement(models.Model):
             ),
         ]
 
+    @classmethod
+    def expire_past_due(cls, today=None):
+        today = today or timezone.localdate()
+        with transaction.atomic():
+            qs = cls.objects.filter(status=cls.ACTIVE, end_date__lt=today)
+            stall_ids = list(qs.values_list("stall_id", flat=True))
+            count = qs.update(status=cls.EXPIRED)
+            Stall.objects.filter(pk__in=stall_ids, status=Stall.OCCUPIED).update(status=Stall.AVAILABLE)
+        return count
+
     def __str__(self):
         return (
             f"Agreement #{self.pk}: {self.vendor} - {self.stall}"
