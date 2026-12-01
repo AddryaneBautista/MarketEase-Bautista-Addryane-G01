@@ -1,0 +1,19 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Server error | MarketEase</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <div class="container py-5 text-center">
+    <h1 class="display-4 fw-bold">500</h1>
+    <p class="lead">Something went wrong</p>
+    <p class="text-secondary">The error has been logged. Please try again later.</p>
+    <a href="/" class="btn btn-market">Go to home</a>
+  </div>
+</body>
+</html>

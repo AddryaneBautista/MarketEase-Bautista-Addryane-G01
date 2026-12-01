@@ -19,7 +19,7 @@ class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
 
 
 class ReportIndexView(StaffRequiredMixin, TemplateView):
-    template_name = "reports/index.html"
+    template_name = "reports/report.html"
 
 
 class OccupancyReportView(StaffRequiredMixin, TemplateView):
