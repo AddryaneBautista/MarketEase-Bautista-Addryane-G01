@@ -1,14 +1,59 @@
 {% extends "base.html" %}
+{% block title %}Vendor dashboard | MarketEase{% endblock %}
 {% block content %}
-<div class="container py-4">
-  <h2 class="mb-3">Vendor Dashboard</h2>
-  <p class="text-muted">View your agreements and payment history.</p>
-  <div class="list-group">
-    <a href="{% url 'agreements:list' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-      My agreements <i class="bi bi-chevron-right"></i>
+<div class="container dashboard-page py-4 py-lg-5">
+  <div class="dashboard-heading d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <div>
+      <h1 class="h2 mb-2">Welcome back, {{ user.first_name|default:user.username }}</h1>
+      <p class="text-secondary mb-0">Keep track of your rental agreements and payments.</p>
+    </div>
+    <span class="badge rounded-pill bg-success-subtle text-success dashboard-role"><i class="bi bi-shop me-1"></i>Vendor</span>
+  </div>
+
+  <section class="row g-3 mb-5" aria-label="Your account summary">
+    <div class="col-6 col-xl-4">
+      <article class="card dashboard-stat h-100">
+        <div class="card-body">
+          <div class="dashboard-stat-icon bg-primary-subtle text-primary"><i class="bi bi-file-earmark-text"></i></div>
+          <p class="dashboard-stat-label">Your agreements</p>
+          <p class="dashboard-stat-value">{{ dashboard_stats.agreements }}</p>
+        </div>
+      </article>
+    </div>
+    <div class="col-6 col-xl-4">
+      <article class="card dashboard-stat h-100">
+        <div class="card-body">
+          <div class="dashboard-stat-icon bg-success-subtle text-success"><i class="bi bi-check2-circle"></i></div>
+          <p class="dashboard-stat-label">Active agreements</p>
+          <p class="dashboard-stat-value">{{ dashboard_stats.active_agreements }}</p>
+        </div>
+      </article>
+    </div>
+    <div class="col-6 col-xl-4">
+      <article class="card dashboard-stat h-100">
+        <div class="card-body">
+          <div class="dashboard-stat-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-circle"></i></div>
+          <p class="dashboard-stat-label">Overdue payments</p>
+          <p class="dashboard-stat-value">{{ dashboard_stats.overdue_payments }}</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="mb-3">
+    <h2 class="h4 mb-1">Your account</h2>
+    <p class="text-secondary small mb-0">Quick access to your market records.</p>
+  </div>
+  <div class="dashboard-links">
+    <a href="{% url 'agreements:list' %}" class="dashboard-link-card">
+      <span class="dashboard-link-icon bg-primary-subtle text-primary"><i class="bi bi-file-earmark-text"></i></span>
+      <span class="dashboard-link-copy"><strong>My agreements</strong><small>View your rental terms and stall details.</small></span>
+      <span class="dashboard-link-arrow"><i class="bi bi-arrow-up-right"></i></span>
     </a>
-    <a href="{% url 'payments:list' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-      My payment history <i class="bi bi-chevron-right"></i>
+    <a href="{% url 'payments:list' %}" class="dashboard-link-card">
+      <span class="dashboard-link-icon bg-success-subtle text-success"><i class="bi bi-wallet2"></i></span>
+      <span class="dashboard-link-copy"><strong>Payment history</strong><small>Review your bills and recorded payments.</small></span>
+      <span class="dashboard-link-arrow"><i class="bi bi-arrow-up-right"></i></span>
     </a>
   </div>
 </div>

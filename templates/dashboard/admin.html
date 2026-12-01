@@ -1,9 +1,5 @@
 {% extends "base.html" %}
+{% block title %}Admin dashboard | MarketEase{% endblock %}
 {% block content %}
-<div class="container py-4">
-  <h2 class="mb-4">Admin Dashboard</h2>
-  <div class="list-group">
-    {% include "dashboard/_manage_links.html" %}
-  </div>
-</div>
+{% include "dashboard/_manager_dashboard.html" with badge_class="bg-success-subtle text-success" badge_icon="bi-shield-check" badge_label="Administrator" %}
 {% endblock %}

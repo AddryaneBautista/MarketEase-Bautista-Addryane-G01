@@ -1,10 +1,5 @@
 {% extends "base.html" %}
+{% block title %}Staff dashboard | MarketEase{% endblock %}
 {% block content %}
-<div class="container py-4">
-  <h2 class="mb-3">Staff Dashboard</h2>
-  <p class="text-muted">Manage vendors, stalls, agreements, payments, inspections, violations.</p>
-  <div class="list-group">
-    {% include "dashboard/_manage_links.html" %}
-  </div>
-</div>
+{% include "dashboard/_manager_dashboard.html" with badge_class="bg-primary-subtle text-primary" badge_icon="bi-person-workspace" badge_label="Staff" %}
 {% endblock %}

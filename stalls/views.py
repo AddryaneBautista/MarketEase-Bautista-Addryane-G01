@@ -1,25 +1,17 @@
-from django.shortcuts import render
-
-# Create your views here.
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import ProtectedError, Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
-from accounts.models import CustomUser
-from agreements.models import Section, Stall, StallType
+from accounts.mixins import StaffRequiredMixin
+from agreements.models import Agreement
+from sections.models import Section
+from stall_types.models import StallType
+
 from .forms import StallForm
-
-Role = CustomUser.Role
-MANAGER_ROLES = (Role.ADMIN, Role.STAFF)
-
-
-class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    def test_func(self):
-        return self.request.user.role in MANAGER_ROLES
+from .models import Stall
 
 
 class StallListView(StaffRequiredMixin, ListView):
@@ -28,12 +20,18 @@ class StallListView(StaffRequiredMixin, ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        qs = Stall.objects.select_related("section__location", "stall_type").order_by("stall_number")
+        Agreement.expire_past_due()
+        qs = Stall.objects.select_related(
+            "section__location", "stall_type"
+        ).order_by("stall_number")
         g = self.request.GET
         q = g.get("q", "").strip()
         if q:
-            qs = qs.filter(Q(stall_number__icontains=q) | Q(section__name__icontains=q)
-                           | Q(stall_type__name__icontains=q))
+            qs = qs.filter(
+                Q(stall_number__icontains=q)
+                | Q(section__name__icontains=q)
+                | Q(stall_type__name__icontains=q)
+            )
         if g.get("status"):
             qs = qs.filter(status=g["status"])
         if g.get("section", "").isdigit():
@@ -45,7 +43,9 @@ class StallListView(StaffRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["statuses"] = Stall.STATUS_CHOICES
-        ctx["sections"] = Section.objects.select_related("location").order_by("location__name", "name")
+        ctx["sections"] = Section.objects.select_related("location").order_by(
+            "location__name", "name"
+        )
         ctx["types"] = StallType.objects.order_by("name")
         return ctx
 
@@ -75,7 +75,10 @@ class StallDeleteView(StaffRequiredMixin, DeleteView):
         try:
             self.object.delete()
         except ProtectedError:
-            messages.error(self.request, "Cannot delete: this stall has agreements, inspections, or violations.")
+            messages.error(
+                self.request,
+                "Cannot delete: this stall has agreements, inspections, or violations.",
+            )
         else:
             messages.success(self.request, "Stall deleted.")
         return redirect(self.success_url)
