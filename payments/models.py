@@ -37,7 +37,7 @@ class Payment(models.Model):
         ]
 
     def __str__(self):
-        return f"Payment #{self.pk} - {self.agreement} ({self.billing_month:%b %Y})"
+        return f"Payment #{self.pk} - {self.agreement} ({self.billing_month:%b %Y})" if self.pk else "New payment"
 
     def compute_status(self, today=None):
         today = today or timezone.localdate()

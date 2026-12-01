@@ -236,3 +236,23 @@ class AgreementViewTests(TestCase):
         self.client.force_login(self.staff)
         response = self.client.get(reverse("agreements:list"), {"status": Agreement.EXPIRED})
         self.assertEqual(len(response.context["agreements"]), 0)
+
+    def test_vendor_only_sees_status_filter(self):
+        self.client.force_login(self.vendor_user)
+        response = self.client.get(reverse("agreements:list"))
+        self.assertContains(response, 'name="status"')
+        self.assertNotContains(response, 'name="q"')
+        self.assertNotContains(response, 'name="section"')
+        self.assertNotContains(response, 'name="type"')
+
+    def test_agreement_detail_actions_are_role_aware(self):
+        detail_url = reverse("agreements:detail", args=[self.agreement.pk])
+        self.client.force_login(self.vendor_user)
+        response = self.client.get(detail_url)
+        self.assertContains(response, "Back to list")
+        self.assertNotContains(response, reverse("agreements:update", args=[self.agreement.pk]))
+
+        self.client.force_login(self.staff)
+        response = self.client.get(detail_url)
+        self.assertContains(response, "Back to list")
+        self.assertContains(response, reverse("agreements:update", args=[self.agreement.pk]))

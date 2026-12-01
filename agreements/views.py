@@ -1,21 +1,17 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.db.models import ProtectedError, Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from accounts.models import CustomUser
+from accounts.mixins import MANAGER_ROLES, StaffRequiredMixin
 from sections.models import Section
 from stall_types.models import StallType
 from stalls.models import Stall
 from .forms import AgreementForm
 from .models import Agreement
-
-Role = CustomUser.Role
-MANAGER_ROLES = (Role.ADMIN, Role.STAFF)
-
 
 def visible_agreements(user):
     Agreement.expire_past_due()
@@ -23,11 +19,6 @@ def visible_agreements(user):
     if user.role in MANAGER_ROLES:
         return qs
     return qs.filter(vendor__user=user)
-
-
-class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    def test_func(self):
-        return self.request.user.role in MANAGER_ROLES
 
 
 class AgreementListView(LoginRequiredMixin, ListView):
@@ -69,6 +60,11 @@ class AgreementDetailView(LoginRequiredMixin, DetailView):
 
     def get_queryset(self):
         return visible_agreements(self.request.user)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["can_manage"] = self.request.user.role in MANAGER_ROLES
+        return ctx
 
 
 class AgreementCreateView(StaffRequiredMixin, CreateView):

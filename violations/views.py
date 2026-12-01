@@ -1,23 +1,13 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import ProtectedError, Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
-from accounts.models import CustomUser
+from accounts.mixins import StaffRequiredMixin
 from .forms import ViolationForm
 from .models import Violation
-
-Role = CustomUser.Role
-MANAGER_ROLES = (Role.ADMIN, Role.STAFF)
-
-
-class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    def test_func(self):
-        return self.request.user.role in MANAGER_ROLES
-
 
 class ViolationListView(StaffRequiredMixin, ListView):
     template_name = "violations/violation_list.html"

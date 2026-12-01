@@ -1,22 +1,12 @@
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Count, Q, Sum
 from django.views.generic import TemplateView
 
-from accounts.models import CustomUser
+from accounts.mixins import StaffRequiredMixin
 from agreements.models import Agreement
 from sections.models import Section
 from stalls.models import Stall
 from vendors.models import Vendor
 from payments.models import Payment
-
-Role = CustomUser.Role
-MANAGER_ROLES = (Role.ADMIN, Role.STAFF)
-
-
-class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    def test_func(self):
-        return self.request.user.role in MANAGER_ROLES
-
 
 class ReportIndexView(StaffRequiredMixin, TemplateView):
     template_name = "reports/report.html"

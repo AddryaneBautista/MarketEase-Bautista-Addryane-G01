@@ -146,6 +146,18 @@ class PaymentTests(TestCase):
         self.client.force_login(self.vendor_user)
         response = self.client.get(reverse("payments:list"))
         self.assertEqual(list(response.context["payments"]), [own])
+        self.assertContains(response, 'name="status"')
+        self.assertNotContains(response, 'name="q"')
+        self.assertNotContains(response, 'name="section"')
+        self.assertNotContains(response, 'name="type"')
+
+    def test_staff_sees_payment_manager_filters(self):
+        self.client.force_login(self.staff)
+        response = self.client.get(reverse("payments:list"))
+        self.assertContains(response, 'name="q"')
+        self.assertContains(response, 'name="status"')
+        self.assertContains(response, 'name="section"')
+        self.assertContains(response, 'name="type"')
 
     def test_vendor_cannot_create_update_or_delete(self):
         payment = self.make_payment()

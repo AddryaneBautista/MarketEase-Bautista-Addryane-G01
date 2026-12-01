@@ -1,26 +1,16 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import ProtectedError, Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
-from accounts.models import CustomUser
+from accounts.mixins import StaffRequiredMixin
 from agreements.models import Agreement
 from sections.models import Section
 from stall_types.models import StallType
 from .forms import StallForm
 from .models import Stall
-
-Role = CustomUser.Role
-MANAGER_ROLES = (Role.ADMIN, Role.STAFF)
-
-
-class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    def test_func(self):
-        return self.request.user.role in MANAGER_ROLES
-
 
 class StallListView(StaffRequiredMixin, ListView):
     template_name = "stalls/stall_list.html"

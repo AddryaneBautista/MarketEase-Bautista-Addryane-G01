@@ -42,7 +42,7 @@ class Agreement(models.Model):
         ]
 
     def __str__(self):
-        return f"Agreement #{self.pk}: {self.vendor} - {self.stall}"
+        return f"Agreement #{self.pk}: {self.vendor} - {self.stall}" if self.pk else "New agreement"
 
     @classmethod
     def expire_past_due(cls, today=None):

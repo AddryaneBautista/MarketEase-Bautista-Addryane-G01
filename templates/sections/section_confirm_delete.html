@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% block title %}Delete section | MarketEase{% endblock %}
 {% block content %}
 <div class="container py-4">
-  <h2 class="mb-4">Delete section {{ object }}?</h2>
+  <h1 class="h2 mb-4">Delete section {{ object }}?</h1>
   <form method="post">
     {% csrf_token %}
     <button type="submit" class="btn btn-danger">Confirm delete</button>

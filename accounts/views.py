@@ -1,18 +1,14 @@
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView
 
+from .mixins import AdminRequiredMixin
 from .forms import AdminUserCreateForm, AdminUserUpdateForm
 from .models import CustomUser
 
 Role = CustomUser.Role
-
-
-class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    def test_func(self):
-        return self.request.user.role == Role.ADMIN
 
 
 class ProfileView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):

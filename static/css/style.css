@@ -6,8 +6,25 @@
   --color-muted: #6c757d;
   --color-background: #f5f7f6;
   --color-border: #dee5e0;
+  --bs-primary: #174c38;
+  --bs-primary-rgb: 23, 76, 56;
+  --bs-primary-bg-subtle: #dcebe3;
+  --bs-primary-border-subtle: #b0d3c1;
+  --bs-primary-text-emphasis: #0e2e22;
   --bs-link-color-rgb: 23, 76, 56;
   --bs-link-hover-color-rgb: 28, 85, 58;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--color-primary);
+  --bs-btn-border-color: var(--color-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--color-primary);
+  --bs-btn-hover-border-color: var(--color-primary);
+  --bs-btn-focus-shadow-rgb: 23, 76, 56;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--color-primary);
+  --bs-btn-active-border-color: var(--color-primary);
 }
 
 body {
@@ -72,7 +89,7 @@ body {
   padding-bottom: 2.5rem !important;
 }
 
-.container.py-4 > h2,
+.container.py-4 h1,
 .container.py-4 h2 {
   color: var(--color-text);
   font-weight: 700;
@@ -136,6 +153,7 @@ body {
 
 .form-card {
   width: 100%;
+  max-width: 520px;
   border-radius: 0.9rem;
   box-shadow: 0 0.5rem 1.5rem rgba(30, 55, 42, 0.07);
 }
@@ -239,12 +257,7 @@ body {
 }
 
 .auth-card form ul.errorlist,
-.form-card form ul.errorlist {
-  color: #dc3545;
-  font-size: 0.85rem;
-  padding-left: 1.2rem;
-  margin-top: 0.4rem;
-}
+
 
 .auth-card form .helptext,
 .form-card form .helptext {
