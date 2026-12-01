@@ -20,7 +20,9 @@ class AccountAccessTests(TestCase):
         self.assertNotIn("email", CustomUser.REQUIRED_FIELDS)
 
     def test_role_is_constrained_in_database(self):
-        user = CustomUser.objects.create_user(username="staff", password="password")
+        user = CustomUser.objects.create_user(
+            username="staff", password="password"
+        )
 
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
@@ -43,3 +45,63 @@ class AccountAccessTests(TestCase):
         response = self.client.get(reverse("user_create"))
 
         self.assertEqual(response.status_code, 200)
+
+    def test_only_superusers_can_access_django_admin(self):
+        admin = CustomUser.objects.create_user(
+            username="admin",
+            password="password",
+            role=CustomUser.Role.ADMIN,
+        )
+        self.client.force_login(admin)
+
+        response = self.client.get("/admin/")
+
+        self.assertEqual(response.status_code, 403)
+        self.assertContains(response, "Access denied", status_code=403)
+
+    def test_anonymous_users_cannot_access_django_admin(self):
+        response = self.client.get("/admin/")
+
+        self.assertEqual(response.status_code, 403)
+        self.assertContains(response, "Access denied", status_code=403)
+
+    def test_superuser_can_access_django_admin(self):
+        superuser = CustomUser.objects.create_superuser(
+            username="root",
+            password="password",
+        )
+        self.client.force_login(superuser)
+
+        response = self.client.get("/admin/")
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_admin_can_edit_another_users_username(self):
+        admin = CustomUser.objects.create_user(
+            username="admin",
+            password="password",
+            role=CustomUser.Role.ADMIN,
+        )
+        user = CustomUser.objects.create_user(
+            username="old-name",
+            password="password",
+            role=CustomUser.Role.STAFF,
+        )
+        self.client.force_login(admin)
+
+        response = self.client.post(
+            reverse("user_update", args=[user.pk]),
+            {
+                "username": "new-name",
+                "email": "",
+                "first_name": "",
+                "last_name": "",
+                "role": CustomUser.Role.STAFF,
+                "is_active": "on",
+                "vendor": "",
+            },
+        )
+
+        self.assertRedirects(response, reverse("user_list"))
+        user.refresh_from_db()
+        self.assertEqual(user.username, "new-name")

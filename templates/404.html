@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Page not found | MarketEase{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+  <h1 class="display-4 fw-bold">404</h1>
+  <p class="lead">Page not found</p>
+  <p class="text-secondary">The page you requested does not exist or was moved.</p>
+  <a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="btn btn-market">{% if user.is_authenticated %}Go to dashboard{% else %}Go to login{% endif %}</a>
+</div>
+{% endblock %}

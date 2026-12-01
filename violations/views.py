@@ -1,22 +1,14 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import ProtectedError, Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
-from accounts.models import CustomUser
+from accounts.mixins import StaffRequiredMixin
+
 from .forms import ViolationForm
 from .models import Violation
-
-Role = CustomUser.Role
-MANAGER_ROLES = (Role.ADMIN, Role.STAFF)
-
-
-class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    def test_func(self):
-        return self.request.user.role in MANAGER_ROLES
 
 
 class ViolationListView(StaffRequiredMixin, ListView):
@@ -29,8 +21,12 @@ class ViolationListView(StaffRequiredMixin, ListView):
         q = self.request.GET.get("q", "").strip()
         status = self.request.GET.get("status", "")
         if q:
-            qs = qs.filter(Q(vendor__first_name__icontains=q) | Q(vendor__last_name__icontains=q)
-                           | Q(stall__stall_number__icontains=q) | Q(description__icontains=q))
+            qs = qs.filter(
+                Q(vendor__first_name__icontains=q)
+                | Q(vendor__last_name__icontains=q)
+                | Q(stall__stall_number__icontains=q)
+                | Q(description__icontains=q)
+            )
         if status:
             qs = qs.filter(status=status)
         return qs
@@ -66,7 +62,10 @@ class ViolationDeleteView(StaffRequiredMixin, DeleteView):
         try:
             self.object.delete()
         except ProtectedError:
-            messages.error(self.request, "Cannot delete: this violation has related records.")
+            messages.error(
+                self.request,
+                "Cannot delete: this violation has related records.",
+            )
         else:
             messages.success(self.request, "Violation deleted.")
         return redirect(self.success_url)

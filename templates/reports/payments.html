@@ -1,29 +1,30 @@
 {% extends "base.html" %}
+{% block title %}Rental payment report | MarketEase{% endblock %}
 {% block content %}
 <div class="container py-4">
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Rental Payment Report</h2>
+    <h1 class="h2 mb-0">Rental Payment Report</h1>
   </div>
   <section class="row g-3 mb-4" aria-label="Payment totals">
     <div class="col-md-4">
       <article class="card dashboard-stat h-100"><div class="card-body">
         <div class="dashboard-stat-icon bg-primary-subtle text-primary"><i class="bi bi-receipt"></i></div>
         <p class="dashboard-stat-label">Total due</p>
-        <p class="dashboard-stat-value">{{ totals.due }}</p>
+        <p class="dashboard-stat-value">₱{{ totals.due|floatformat:"2g" }}</p>
       </div></article>
     </div>
     <div class="col-md-4">
       <article class="card dashboard-stat h-100"><div class="card-body">
         <div class="dashboard-stat-icon bg-success-subtle text-success"><i class="bi bi-check2-circle"></i></div>
         <p class="dashboard-stat-label">Total paid</p>
-        <p class="dashboard-stat-value">{{ totals.paid }}</p>
+        <p class="dashboard-stat-value">₱{{ totals.paid|floatformat:"2g" }}</p>
       </div></article>
     </div>
     <div class="col-md-4">
       <article class="card dashboard-stat h-100"><div class="card-body">
         <div class="dashboard-stat-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-hourglass-split"></i></div>
         <p class="dashboard-stat-label">Balance</p>
-        <p class="dashboard-stat-value">{{ totals.balance }}</p>
+        <p class="dashboard-stat-value">₱{{ totals.balance|floatformat:"2g" }}</p>
       </div></article>
     </div>
   </section>
@@ -34,7 +35,7 @@
       <thead><tr><th>Month</th><th>Records</th><th>Due</th><th>Paid</th><th>Balance</th></tr></thead>
       <tbody>
       {% for r in monthly %}
-        <tr><td>{{ r.billing_month|date:"F Y" }}</td><td>{{ r.count }}</td><td>{{ r.due }}</td><td>{{ r.paid }}</td><td>{{ r.balance }}</td></tr>
+        <tr><td>{{ r.billing_month|date:"F Y" }}</td><td>{{ r.count }}</td><td>₱{{ r.due|floatformat:"2g" }}</td><td>₱{{ r.paid|floatformat:"2g" }}</td><td>₱{{ r.balance|floatformat:"2g" }}</td></tr>
       {% empty %}
         <tr><td colspan="5" class="text-center text-muted py-4">No payments.</td></tr>
       {% endfor %}
@@ -49,7 +50,7 @@
       <tbody>
       {% for r in vendors %}
         <tr><td>{{ r.agreement__vendor__last_name }}, {{ r.agreement__vendor__first_name }}</td>
-        <td>{{ r.count }}</td><td>{{ r.due }}</td><td>{{ r.paid }}</td><td>{{ r.balance }}</td></tr>
+        <td>{{ r.count }}</td><td>₱{{ r.due|floatformat:"2g" }}</td><td>₱{{ r.paid|floatformat:"2g" }}</td><td>₱{{ r.balance|floatformat:"2g" }}</td></tr>
       {% empty %}
         <tr><td colspan="5" class="text-center text-muted py-4">No payments.</td></tr>
       {% endfor %}

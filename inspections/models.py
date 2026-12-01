@@ -8,11 +8,20 @@ class Inspection(models.Model):
     PASSED = "PASSED"
     FAILED = "FAILED"
     FOLLOW_UP = "NEEDS_FOLLOW_UP"
-    RESULT_CHOICES = [(PASSED, "Passed"), (FAILED, "Failed"), (FOLLOW_UP, "Needs follow-up")]
+    RESULT_CHOICES = [
+        (PASSED, "Passed"),
+        (FAILED, "Failed"),
+        (FOLLOW_UP, "Needs follow-up"),
+    ]
 
-    stall = models.ForeignKey("stalls.Stall", on_delete=models.PROTECT, related_name="inspections")
-    inspector = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
-                                  related_name="inspections_conducted")
+    stall = models.ForeignKey(
+        "stalls.Stall", on_delete=models.PROTECT, related_name="inspections"
+    )
+    inspector = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="inspections_conducted",
+    )
     inspection_date = models.DateField(default=timezone.localdate)
     findings = models.TextField(blank=True)
     result = models.CharField(max_length=20, choices=RESULT_CHOICES)
@@ -20,8 +29,12 @@ class Inspection(models.Model):
     class Meta:
         ordering = ["-inspection_date", "-pk"]
         constraints = [
-            models.CheckConstraint(condition=Q(result__in=["PASSED", "FAILED", "NEEDS_FOLLOW_UP"]),
-                                   name="ck_insp_result"),
+            models.CheckConstraint(
+                condition=Q(
+                    result__in=["PASSED", "FAILED", "NEEDS_FOLLOW_UP"]
+                ),
+                name="ck_insp_result",
+            ),
         ]
 
     def __str__(self):
