@@ -6,8 +6,10 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from accounts.mixins import StaffRequiredMixin
+
 from .forms import ViolationForm
 from .models import Violation
+
 
 class ViolationListView(StaffRequiredMixin, ListView):
     template_name = "violations/violation_list.html"
@@ -19,8 +21,12 @@ class ViolationListView(StaffRequiredMixin, ListView):
         q = self.request.GET.get("q", "").strip()
         status = self.request.GET.get("status", "")
         if q:
-            qs = qs.filter(Q(vendor__first_name__icontains=q) | Q(vendor__last_name__icontains=q)
-                           | Q(stall__stall_number__icontains=q) | Q(description__icontains=q))
+            qs = qs.filter(
+                Q(vendor__first_name__icontains=q)
+                | Q(vendor__last_name__icontains=q)
+                | Q(stall__stall_number__icontains=q)
+                | Q(description__icontains=q)
+            )
         if status:
             qs = qs.filter(status=status)
         return qs
@@ -56,7 +62,10 @@ class ViolationDeleteView(StaffRequiredMixin, DeleteView):
         try:
             self.object.delete()
         except ProtectedError:
-            messages.error(self.request, "Cannot delete: this violation has related records.")
+            messages.error(
+                self.request,
+                "Cannot delete: this violation has related records.",
+            )
         else:
             messages.success(self.request, "Violation deleted.")
         return redirect(self.success_url)

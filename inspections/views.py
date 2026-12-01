@@ -6,8 +6,10 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from accounts.mixins import StaffRequiredMixin
+
 from .forms import InspectionForm
 from .models import Inspection
+
 
 class InspectionListView(StaffRequiredMixin, ListView):
     template_name = "inspections/inspection_list.html"
@@ -19,8 +21,11 @@ class InspectionListView(StaffRequiredMixin, ListView):
         q = self.request.GET.get("q", "").strip()
         result = self.request.GET.get("result", "")
         if q:
-            qs = qs.filter(Q(stall__stall_number__icontains=q) | Q(inspector__username__icontains=q)
-                           | Q(findings__icontains=q))
+            qs = qs.filter(
+                Q(stall__stall_number__icontains=q)
+                | Q(inspector__username__icontains=q)
+                | Q(findings__icontains=q)
+            )
         if result:
             qs = qs.filter(result=result)
         return qs
@@ -31,7 +36,9 @@ class InspectionListView(StaffRequiredMixin, ListView):
         return ctx
 
 
-class InspectionCreateView(StaffRequiredMixin, SuccessMessageMixin, CreateView):
+class InspectionCreateView(
+    StaffRequiredMixin, SuccessMessageMixin, CreateView
+):
     model = Inspection
     form_class = InspectionForm
     template_name = "inspections/inspection_form.html"
@@ -43,7 +50,9 @@ class InspectionCreateView(StaffRequiredMixin, SuccessMessageMixin, CreateView):
         return super().form_valid(form)
 
 
-class InspectionUpdateView(StaffRequiredMixin, SuccessMessageMixin, UpdateView):
+class InspectionUpdateView(
+    StaffRequiredMixin, SuccessMessageMixin, UpdateView
+):
     model = Inspection
     form_class = InspectionForm
     template_name = "inspections/inspection_form.html"
@@ -60,7 +69,10 @@ class InspectionDeleteView(StaffRequiredMixin, DeleteView):
         try:
             self.object.delete()
         except ProtectedError:
-            messages.error(self.request, "Cannot delete: violations reference this inspection.")
+            messages.error(
+                self.request,
+                "Cannot delete: violations reference this inspection.",
+            )
         else:
             messages.success(self.request, "Inspection deleted.")
         return redirect(self.success_url)

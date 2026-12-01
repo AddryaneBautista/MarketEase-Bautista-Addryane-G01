@@ -10,4 +10,6 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         a = Agreement.expire_past_due()
         p = Payment.refresh_overdue()
-        self.stdout.write(f"Expired {a} agreement(s); marked {p} payment(s) overdue.")
+        self.stdout.write(
+            f"Expired {a} agreement(s); marked {p} payment(s) overdue."
+        )

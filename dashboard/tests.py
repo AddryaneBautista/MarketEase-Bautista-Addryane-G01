@@ -1,5 +1,6 @@
 from datetime import timedelta
 from decimal import Decimal
+
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -65,7 +66,9 @@ class DashboardTests(TestCase):
         self.assertNotContains(response, "market-navbar")
         self.assertNotContains(response, 'aria-label="Back to dashboard"')
         self.assertNotContains(response, "Sign up")
-        self.assertNotContains(response, "New accounts are created by an administrator.")
+        self.assertNotContains(
+            response, "New accounts are created by an administrator."
+        )
 
     def test_other_authenticated_screens_have_dashboard_back_button(self):
         user = CustomUser.objects.create_user(
@@ -110,7 +113,9 @@ class DashboardTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["dashboard_stats"]["agreements"], 1)
-        self.assertEqual(response.context["dashboard_stats"]["active_agreements"], 1)
+        self.assertEqual(
+            response.context["dashboard_stats"]["active_agreements"], 1
+        )
         self.assertNotContains(response, 'aria-label="Back to dashboard"')
 
     def test_dashboard_refreshes_overdue_payment_status(self):
@@ -146,4 +151,6 @@ class DashboardTests(TestCase):
         self.assertEqual(response.status_code, 200)
         payment.refresh_from_db()
         self.assertEqual(payment.status, Payment.OVERDUE)
-        self.assertEqual(response.context["dashboard_stats"]["overdue_payments"], 1)
+        self.assertEqual(
+            response.context["dashboard_stats"]["overdue_payments"], 1
+        )

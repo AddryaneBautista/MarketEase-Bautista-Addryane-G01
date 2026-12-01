@@ -9,8 +9,10 @@ from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 from accounts.mixins import MANAGER_ROLES, StaffRequiredMixin
 from sections.models import Section
 from stall_types.models import StallType
+
 from .forms import PaymentForm
 from .models import Payment
+
 
 class PaymentListView(LoginRequiredMixin, ListView):
     template_name = "payments/payment_list.html"
@@ -19,16 +21,20 @@ class PaymentListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         Payment.refresh_overdue()
-        qs = Payment.objects.select_related("agreement__vendor", "agreement__stall")
+        qs = Payment.objects.select_related(
+            "agreement__vendor", "agreement__stall"
+        )
         if self.request.user.role not in MANAGER_ROLES:
             qs = qs.filter(agreement__vendor__user=self.request.user)
         q = self.request.GET.get("q", "").strip()
         status = self.request.GET.get("status", "")
         if q:
-            qs = qs.filter(Q(agreement__vendor__first_name__icontains=q)
-                           | Q(agreement__vendor__last_name__icontains=q)
-                           | Q(agreement__vendor__business_name__icontains=q)
-                           | Q(agreement__stall__stall_number__icontains=q))
+            qs = qs.filter(
+                Q(agreement__vendor__first_name__icontains=q)
+                | Q(agreement__vendor__last_name__icontains=q)
+                | Q(agreement__vendor__business_name__icontains=q)
+                | Q(agreement__stall__stall_number__icontains=q)
+            )
         if status:
             qs = qs.filter(status=status)
         g = self.request.GET
@@ -42,7 +48,9 @@ class PaymentListView(LoginRequiredMixin, ListView):
         ctx = super().get_context_data(**kwargs)
         ctx["statuses"] = Payment.STATUS_CHOICES
         ctx["can_manage"] = self.request.user.role in MANAGER_ROLES
-        ctx["sections"] = Section.objects.select_related("location").order_by("location__name", "name")
+        ctx["sections"] = Section.objects.select_related("location").order_by(
+            "location__name", "name"
+        )
         ctx["types"] = StallType.objects.order_by("name")
         return ctx
 
@@ -81,7 +89,10 @@ class PaymentDeleteView(StaffRequiredMixin, DeleteView):
         try:
             self.object.delete()
         except ProtectedError:
-            messages.error(self.request, "Cannot delete: this payment has related records.")
+            messages.error(
+                self.request,
+                "Cannot delete: this payment has related records.",
+            )
         else:
             messages.success(self.request, "Payment deleted.")
         return redirect(self.success_url)

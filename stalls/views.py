@@ -9,8 +9,10 @@ from accounts.mixins import StaffRequiredMixin
 from agreements.models import Agreement
 from sections.models import Section
 from stall_types.models import StallType
+
 from .forms import StallForm
 from .models import Stall
+
 
 class StallListView(StaffRequiredMixin, ListView):
     template_name = "stalls/stall_list.html"
@@ -19,12 +21,17 @@ class StallListView(StaffRequiredMixin, ListView):
 
     def get_queryset(self):
         Agreement.expire_past_due()
-        qs = Stall.objects.select_related("section__location", "stall_type").order_by("stall_number")
+        qs = Stall.objects.select_related(
+            "section__location", "stall_type"
+        ).order_by("stall_number")
         g = self.request.GET
         q = g.get("q", "").strip()
         if q:
-            qs = qs.filter(Q(stall_number__icontains=q) | Q(section__name__icontains=q)
-                           | Q(stall_type__name__icontains=q))
+            qs = qs.filter(
+                Q(stall_number__icontains=q)
+                | Q(section__name__icontains=q)
+                | Q(stall_type__name__icontains=q)
+            )
         if g.get("status"):
             qs = qs.filter(status=g["status"])
         if g.get("section", "").isdigit():
@@ -36,7 +43,9 @@ class StallListView(StaffRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["statuses"] = Stall.STATUS_CHOICES
-        ctx["sections"] = Section.objects.select_related("location").order_by("location__name", "name")
+        ctx["sections"] = Section.objects.select_related("location").order_by(
+            "location__name", "name"
+        )
         ctx["types"] = StallType.objects.order_by("name")
         return ctx
 
@@ -66,7 +75,10 @@ class StallDeleteView(StaffRequiredMixin, DeleteView):
         try:
             self.object.delete()
         except ProtectedError:
-            messages.error(self.request, "Cannot delete: this stall has agreements, inspections, or violations.")
+            messages.error(
+                self.request,
+                "Cannot delete: this stall has agreements, inspections, or violations.",
+            )
         else:
             messages.success(self.request, "Stall deleted.")
         return redirect(self.success_url)

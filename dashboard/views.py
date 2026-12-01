@@ -27,17 +27,31 @@ class RoleDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
         if self.role in (Role.ADMIN, Role.STAFF):
             context["dashboard_stats"] = {
                 "vendors": Vendor.objects.count(),
-                "available_stalls": Stall.objects.filter(status=Stall.AVAILABLE).count(),
-                "active_agreements": Agreement.objects.filter(status=Agreement.ACTIVE).count(),
-                "overdue_payments": Payment.objects.filter(status=Payment.OVERDUE).count(),
+                "available_stalls": Stall.objects.filter(
+                    status=Stall.AVAILABLE
+                ).count(),
+                "active_agreements": Agreement.objects.filter(
+                    status=Agreement.ACTIVE
+                ).count(),
+                "overdue_payments": Payment.objects.filter(
+                    status=Payment.OVERDUE
+                ).count(),
             }
         else:
-            agreements = Agreement.objects.filter(vendor__user=self.request.user)
-            payments = Payment.objects.filter(agreement__vendor__user=self.request.user)
+            agreements = Agreement.objects.filter(
+                vendor__user=self.request.user
+            )
+            payments = Payment.objects.filter(
+                agreement__vendor__user=self.request.user
+            )
             context["dashboard_stats"] = {
                 "agreements": agreements.count(),
-                "active_agreements": agreements.filter(status=Agreement.ACTIVE).count(),
-                "overdue_payments": payments.filter(status=Payment.OVERDUE).count(),
+                "active_agreements": agreements.filter(
+                    status=Agreement.ACTIVE
+                ).count(),
+                "overdue_payments": payments.filter(
+                    status=Payment.OVERDUE
+                ).count(),
             }
         return context
 

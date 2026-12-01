@@ -6,8 +6,10 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from accounts.mixins import StaffRequiredMixin
+
 from .forms import StallTypeForm
 from .models import StallType
+
 
 class StallTypeListView(StaffRequiredMixin, ListView):
     template_name = "stall_types/stall_type_list.html"
@@ -15,7 +17,9 @@ class StallTypeListView(StaffRequiredMixin, ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        qs = StallType.objects.annotate(stall_count=Count("stalls")).order_by("name")
+        qs = StallType.objects.annotate(stall_count=Count("stalls")).order_by(
+            "name"
+        )
         q = self.request.GET.get("q", "").strip()
         if q:
             qs = qs.filter(Q(name__icontains=q) | Q(description__icontains=q))
@@ -47,7 +51,10 @@ class StallTypeDeleteView(StaffRequiredMixin, DeleteView):
         try:
             self.object.delete()
         except ProtectedError:
-            messages.error(self.request, "Cannot delete: this stall type is used by stalls.")
+            messages.error(
+                self.request,
+                "Cannot delete: this stall type is used by stalls.",
+            )
         else:
             messages.success(self.request, "Stall type deleted.")
         return redirect(self.success_url)

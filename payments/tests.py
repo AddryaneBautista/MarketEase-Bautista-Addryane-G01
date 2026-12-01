@@ -1,5 +1,6 @@
 from datetime import timedelta
 from decimal import Decimal
+
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -11,6 +12,7 @@ from sections.models import Section
 from stall_types.models import StallType
 from stalls.models import Stall
 from vendors.models import Vendor
+
 from .models import Payment
 
 Role = CustomUser.Role
@@ -24,36 +26,74 @@ class PaymentTests(TestCase):
         stall_type = StallType.objects.create(name="Regular")
 
         def stall(number):
-            return Stall.objects.create(section=section, stall_type=stall_type, stall_number=number,
-                                        area_sqm="10.00", monthly_rate="1000.00")
+            return Stall.objects.create(
+                section=section,
+                stall_type=stall_type,
+                stall_number=number,
+                area_sqm="10.00",
+                monthly_rate="1000.00",
+            )
 
         self.stall, self.stall2 = stall("A-1"), stall("A-2")
-        self.staff = CustomUser.objects.create_user("staff", password="pw", role=Role.STAFF)
-        self.staff2 = CustomUser.objects.create_user("staff2", password="pw", role=Role.STAFF)
-        self.vendor_user = CustomUser.objects.create_user("vendor1", password="pw", role=Role.VENDOR)
-        self.vendor = Vendor.objects.create(user=self.vendor_user, first_name="Own", last_name="Vendor",
-                                            contact_number="09170000001", address="x")
-        other = Vendor.objects.create(first_name="Other", last_name="Vendor",
-                                      contact_number="09170000002", address="x")
+        self.staff = CustomUser.objects.create_user(
+            "staff", password="pw", role=Role.STAFF
+        )
+        self.staff2 = CustomUser.objects.create_user(
+            "staff2", password="pw", role=Role.STAFF
+        )
+        self.vendor_user = CustomUser.objects.create_user(
+            "vendor1", password="pw", role=Role.VENDOR
+        )
+        self.vendor = Vendor.objects.create(
+            user=self.vendor_user,
+            first_name="Own",
+            last_name="Vendor",
+            contact_number="09170000001",
+            address="x",
+        )
+        other = Vendor.objects.create(
+            first_name="Other",
+            last_name="Vendor",
+            contact_number="09170000002",
+            address="x",
+        )
         end = self.today + timedelta(days=365)
-        self.agreement = Agreement.objects.create(vendor=self.vendor, stall=self.stall,
-                                                  start_date=self.today, end_date=end, monthly_rate="1000.00")
-        self.other_agreement = Agreement.objects.create(vendor=other, stall=self.stall2,
-                                                        start_date=self.today, end_date=end, monthly_rate="1000.00")
+        self.agreement = Agreement.objects.create(
+            vendor=self.vendor,
+            stall=self.stall,
+            start_date=self.today,
+            end_date=end,
+            monthly_rate="1000.00",
+        )
+        self.other_agreement = Agreement.objects.create(
+            vendor=other,
+            stall=self.stall2,
+            start_date=self.today,
+            end_date=end,
+            monthly_rate="1000.00",
+        )
         self.month = self.today.replace(day=1)
 
-    def make_payment(self, agreement=None, month=None, paid="0", due_in=7, **kw):
+    def make_payment(
+        self, agreement=None, month=None, paid="0", due_in=7, **kw
+    ):
         return Payment.objects.create(
-            agreement=agreement or self.agreement, billing_month=month or self.month,
+            agreement=agreement or self.agreement,
+            billing_month=month or self.month,
             due_date=self.today + timedelta(days=due_in),
-            amount_due=Decimal("1000.00"), amount_paid=Decimal(paid), **kw,
+            amount_due=Decimal("1000.00"),
+            amount_paid=Decimal(paid),
+            **kw,
         )
 
     def payload(self, **kw):
         data = {
-            "agreement": self.agreement.pk, "billing_month": self.month,
-            "due_date": self.today + timedelta(days=7), "payment_date": "",
-            "amount_due": "1000.00", "amount_paid": "0",
+            "agreement": self.agreement.pk,
+            "billing_month": self.month,
+            "due_date": self.today + timedelta(days=7),
+            "payment_date": "",
+            "amount_due": "1000.00",
+            "amount_paid": "0",
         }
         data.update(kw)
         return data
@@ -61,8 +101,11 @@ class PaymentTests(TestCase):
     # --- status computation ---
     def test_status_pending_partial_paid_overdue(self):
         def status(paid, due_in):
-            return Payment(amount_due=Decimal("1000"), amount_paid=Decimal(paid),
-                           due_date=self.today + timedelta(days=due_in)).compute_status()
+            return Payment(
+                amount_due=Decimal("1000"),
+                amount_paid=Decimal(paid),
+                due_date=self.today + timedelta(days=due_in),
+            ).compute_status()
 
         self.assertEqual(status("0", 5), Payment.PENDING)
         self.assertEqual(status("400", 5), Payment.PARTIAL)
@@ -100,19 +143,25 @@ class PaymentTests(TestCase):
 
     def test_blank_amount_due_uses_agreement_rate(self):
         self.client.force_login(self.staff)
-        self.client.post(reverse("payments:create"), self.payload(amount_due=""))
+        self.client.post(
+            reverse("payments:create"), self.payload(amount_due="")
+        )
         self.assertEqual(Payment.objects.get().amount_due, Decimal("1000.00"))
 
     def test_create_rejects_overpayment(self):
         self.client.force_login(self.staff)
-        response = self.client.post(reverse("payments:create"), self.payload(amount_paid="1500"))
+        response = self.client.post(
+            reverse("payments:create"), self.payload(amount_paid="1500")
+        )
         self.assertIn("amount_paid", response.context["form"].errors)
         self.assertEqual(Payment.objects.count(), 0)
 
     def test_create_rejects_due_date_before_billing_month(self):
         self.client.force_login(self.staff)
-        response = self.client.post(reverse("payments:create"),
-                                    self.payload(due_date=self.month - timedelta(days=1)))
+        response = self.client.post(
+            reverse("payments:create"),
+            self.payload(due_date=self.month - timedelta(days=1)),
+        )
         self.assertIn("due_date", response.context["form"].errors)
 
     def test_create_rejects_duplicate_billing_month(self):
@@ -123,7 +172,9 @@ class PaymentTests(TestCase):
         self.assertEqual(Payment.objects.count(), 1)
 
     def test_create_rejects_inactive_agreement(self):
-        Agreement.objects.filter(pk=self.agreement.pk).update(status=Agreement.TERMINATED)
+        Agreement.objects.filter(pk=self.agreement.pk).update(
+            status=Agreement.TERMINATED
+        )
         self.client.force_login(self.staff)
         response = self.client.post(reverse("payments:create"), self.payload())
         self.assertIn("agreement", response.context["form"].errors)
@@ -133,8 +184,10 @@ class PaymentTests(TestCase):
     def test_update_keeps_original_received_by(self):
         payment = self.make_payment(received_by=self.staff)
         self.client.force_login(self.staff2)
-        self.client.post(reverse("payments:update", args=[payment.pk]),
-                         self.payload(amount_paid="500", payment_date=self.today))
+        self.client.post(
+            reverse("payments:update", args=[payment.pk]),
+            self.payload(amount_paid="500", payment_date=self.today),
+        )
         payment.refresh_from_db()
         self.assertEqual(payment.received_by, self.staff)
         self.assertEqual(payment.status, Payment.PARTIAL)
@@ -162,8 +215,22 @@ class PaymentTests(TestCase):
     def test_vendor_cannot_create_update_or_delete(self):
         payment = self.make_payment()
         self.client.force_login(self.vendor_user)
-        self.assertEqual(self.client.post(reverse("payments:create"), self.payload()).status_code, 403)
-        self.assertEqual(self.client.post(reverse("payments:update", args=[payment.pk]),
-                                          self.payload()).status_code, 403)
-        self.assertEqual(self.client.post(reverse("payments:delete", args=[payment.pk])).status_code, 403)
+        self.assertEqual(
+            self.client.post(
+                reverse("payments:create"), self.payload()
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.post(
+                reverse("payments:update", args=[payment.pk]), self.payload()
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.post(
+                reverse("payments:delete", args=[payment.pk])
+            ).status_code,
+            403,
+        )
         self.assertTrue(Payment.objects.filter(pk=payment.pk).exists())

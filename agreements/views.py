@@ -4,18 +4,28 @@ from django.db import transaction
 from django.db.models import ProtectedError, Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    DetailView,
+    ListView,
+    UpdateView,
+)
 
 from accounts.mixins import MANAGER_ROLES, StaffRequiredMixin
 from sections.models import Section
 from stall_types.models import StallType
 from stalls.models import Stall
+
 from .forms import AgreementForm
 from .models import Agreement
 
+
 def visible_agreements(user):
     Agreement.expire_past_due()
-    qs = Agreement.objects.select_related("vendor", "stall", "stall__section", "created_by")
+    qs = Agreement.objects.select_related(
+        "vendor", "stall", "stall__section", "created_by"
+    )
     if user.role in MANAGER_ROLES:
         return qs
     return qs.filter(vendor__user=user)
@@ -49,7 +59,9 @@ class AgreementListView(LoginRequiredMixin, ListView):
         ctx = super().get_context_data(**kwargs)
         ctx["statuses"] = Agreement.STATUS_CHOICES
         ctx["can_manage"] = self.request.user.role in MANAGER_ROLES
-        ctx["sections"] = Section.objects.select_related("location").order_by("location__name", "name")
+        ctx["sections"] = Section.objects.select_related("location").order_by(
+            "location__name", "name"
+        )
         ctx["types"] = StallType.objects.order_by("name")
         return ctx
 
@@ -110,10 +122,14 @@ class AgreementDeleteView(StaffRequiredMixin, DeleteView):
                 was_active = agreement.status == Agreement.ACTIVE
                 agreement.delete()
                 if was_active:
-                    Stall.objects.filter(pk=stall_id, status=Stall.OCCUPIED) \
-                        .update(status=Stall.AVAILABLE)
+                    Stall.objects.filter(
+                        pk=stall_id, status=Stall.OCCUPIED
+                    ).update(status=Stall.AVAILABLE)
         except ProtectedError:
-            messages.error(self.request, "Cannot delete: this agreement has related records (e.g., payments).")
+            messages.error(
+                self.request,
+                "Cannot delete: this agreement has related records (e.g., payments).",
+            )
             return redirect("agreements:list")
         messages.success(self.request, "Rental agreement deleted.")
         return redirect(self.success_url)

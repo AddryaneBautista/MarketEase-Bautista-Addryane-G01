@@ -4,8 +4,8 @@ from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView
 
-from .mixins import AdminRequiredMixin
 from .forms import AdminUserCreateForm, AdminUserUpdateForm
+from .mixins import AdminRequiredMixin
 from .models import CustomUser
 
 Role = CustomUser.Role
@@ -32,8 +32,12 @@ class UserListView(AdminRequiredMixin, ListView):
         g = self.request.GET
         q = g.get("q", "").strip()
         if q:
-            qs = qs.filter(Q(username__icontains=q) | Q(first_name__icontains=q)
-                           | Q(last_name__icontains=q) | Q(email__icontains=q))
+            qs = qs.filter(
+                Q(username__icontains=q)
+                | Q(first_name__icontains=q)
+                | Q(last_name__icontains=q)
+                | Q(email__icontains=q)
+            )
         if g.get("role") in Role.values:
             qs = qs.filter(role=g["role"])
         if g.get("active") in ("1", "0"):

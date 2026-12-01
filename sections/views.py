@@ -7,8 +7,10 @@ from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from accounts.mixins import StaffRequiredMixin
 from locations.models import Location
+
 from .forms import SectionForm
 from .models import Section
+
 
 class SectionListView(StaffRequiredMixin, ListView):
     template_name = "sections/section_list.html"
@@ -16,13 +18,17 @@ class SectionListView(StaffRequiredMixin, ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        qs = (Section.objects.select_related("location")
-              .annotate(stall_count=Count("stalls"))
-              .order_by("location__name", "name"))
+        qs = (
+            Section.objects.select_related("location")
+            .annotate(stall_count=Count("stalls"))
+            .order_by("location__name", "name")
+        )
         q = self.request.GET.get("q", "").strip()
         location = self.request.GET.get("location", "")
         if q:
-            qs = qs.filter(Q(name__icontains=q) | Q(location__name__icontains=q))
+            qs = qs.filter(
+                Q(name__icontains=q) | Q(location__name__icontains=q)
+            )
         if location.isdigit():
             qs = qs.filter(location_id=location)
         return qs
@@ -58,7 +64,9 @@ class SectionDeleteView(StaffRequiredMixin, DeleteView):
         try:
             self.object.delete()
         except ProtectedError:
-            messages.error(self.request, "Cannot delete: this section still has stalls.")
+            messages.error(
+                self.request, "Cannot delete: this section still has stalls."
+            )
         else:
             messages.success(self.request, "Section deleted.")
         return redirect(self.success_url)

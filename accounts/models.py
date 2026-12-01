@@ -12,7 +12,9 @@ class CustomUser(AbstractUser):
         VENDOR = "VENDOR", "Vendor"
 
     email = models.EmailField(blank=True, null=True)
-    role = models.CharField(max_length=10, choices=Role.choices, default=Role.STAFF)
+    role = models.CharField(
+        max_length=10, choices=Role.choices, default=Role.STAFF
+    )
 
     class Meta:
         verbose_name = "user"

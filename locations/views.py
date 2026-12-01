@@ -6,8 +6,10 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from accounts.mixins import StaffRequiredMixin
+
 from .forms import LocationForm
 from .models import Location
+
 
 class LocationListView(StaffRequiredMixin, ListView):
     template_name = "locations/location_list.html"
@@ -15,7 +17,9 @@ class LocationListView(StaffRequiredMixin, ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        qs = Location.objects.annotate(section_count=Count("sections")).order_by("name")
+        qs = Location.objects.annotate(
+            section_count=Count("sections")
+        ).order_by("name")
         q = self.request.GET.get("q", "").strip()
         if q:
             qs = qs.filter(Q(name__icontains=q) | Q(description__icontains=q))
@@ -47,7 +51,10 @@ class LocationDeleteView(StaffRequiredMixin, DeleteView):
         try:
             self.object.delete()
         except ProtectedError:
-            messages.error(self.request, "Cannot delete: this location still has sections.")
+            messages.error(
+                self.request,
+                "Cannot delete: this location still has sections.",
+            )
         else:
             messages.success(self.request, "Location deleted.")
         return redirect(self.success_url)
