@@ -105,3 +105,32 @@ class AccountAccessTests(TestCase):
         self.assertRedirects(response, reverse("user_list"))
         user.refresh_from_db()
         self.assertEqual(user.username, "new-name")
+
+    def test_admin_cannot_deactivate_superuser(self):
+        admin = CustomUser.objects.create_user(
+            username="admin",
+            password="password",
+            role=CustomUser.Role.ADMIN,
+        )
+        superuser = CustomUser.objects.create_superuser(
+            username="root",
+            password="password",
+        )
+        self.client.force_login(admin)
+
+        response = self.client.post(
+            reverse("user_update", args=[superuser.pk]),
+            {
+                "username": "root",
+                "email": "",
+                "first_name": "",
+                "last_name": "",
+                "role": CustomUser.Role.ADMIN,
+                "vendor": "",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("is_active", response.context["form"].errors)
+        superuser.refresh_from_db()
+        self.assertTrue(superuser.is_active)
