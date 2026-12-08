@@ -94,6 +94,16 @@ class AdminUserUpdateForm(forms.ModelForm):
                 "vendor",
                 "Only VENDOR accounts can be linked to a vendor record.",
             )
+        if (
+            self.acting_user
+            and self.instance.is_superuser
+            and not self.acting_user.is_superuser
+            and cleaned.get("is_active") is False
+        ):
+            self.add_error(
+                "is_active",
+                "Only a superuser can deactivate another superuser account.",
+            )
         if self.acting_user and self.instance.pk == self.acting_user.pk:
             if cleaned.get("is_active") is False:
                 self.add_error(
